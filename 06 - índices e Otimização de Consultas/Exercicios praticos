@@ -1,0 +1,73 @@
+-- 1. Criação de Índices (Básico)
+-- Cria um índice na coluna 'nome' da tabela 'clientes'.
+CREATE INDEX idx_nome_cliente ON clientes(nome);
+/* Explicação 1: O índice cria uma estrutura paralela (geralmente uma Árvore-B) ordenada alfabeticamente pelos nomes. 
+Ao invés do banco ler a tabela inteira (linha por linha) procurando por 'Zeca', ele navega rapidamente na árvore,
+reduzindo drasticamente o tempo da consulta SELECT. */
+
+-- 2. Índice Único
+-- Cria um índice único na coluna 'email'.
+CREATE UNIQUE INDEX idx_email_unico ON clientes(email);
+/* Explicação 2: Esse índice tem dupla função: melhora a velocidade de buscas por email E impede
+que o banco aceite dois registros com o mesmo email. É vital para a integridade dos dados, 
+garantindo que o email seja um identificador válido e não duplicado (útil para sistemas de login). */
+
+-- 3. Índices Compostos
+-- Cria um índice que engloba nome e cidade.
+CREATE INDEX idx_nome_cidade ON clientes(nome, cidade);
+/* Explicação 3: Otimiza consultas que filtram por ambas as colunas simultaneamente 
+(ex: WHERE nome = 'Ana' AND cidade = 'São Paulo'). A ordem importa: o banco filtra 
+primeiro pelo nome e, dentro dos nomes 'Ana', filtra pela cidade, sendo muito mais rápido. */
+
+-- 4. Análise de Performance com EXPLAIN
+-- Comando para analisar o plano de execução de um JOIN.
+EXPLAIN SELECT c.nome, p.valor 
+FROM clientes c 
+JOIN pedidos p ON c.id_cliente = p.id_cliente;
+/* Interpretação 4:
+- type: 'ALL' (ruim, Full Scan) ou 'ref'/'eq_ref' (bom, usou índice).
+- key: Qual índice o MySQL decidiu usar (se NULL, não usou nenhum).
+- rows: Estimativa de quantas linhas ele precisará ler para resolver a query (quanto menor, melhor).
+- Extra: Avisos adicionais, como 'Using where' (aplicou filtro), 'Using index' (só leu o índice) 
+ou 'Using temporary' (ruim, precisou criar tabela temporária em memória). */
+
+-- 5. Uso de Índices em JOINs
+-- Adiciona um índice na Chave Estrangeira da tabela 'pedidos'.
+CREATE INDEX idx_id_cliente_pedido ON pedidos(id_cliente);
+/* Explicação 5: Sem esse índice, toda vez que o MySQL liga a tabela clientes à pedidos,
+ele faria uma varredura completa na tabela pedidos para cada cliente. Com o índice, 
+o JOIN encontra os pedidos do cliente instantaneamente, acelerando consultas grandes. */
+
+-- 6. Evitar Full Table Scans (Comparação)
+-- Consulta sem filtro que resultaria em Full Scan: SELECT * FROM clientes;
+-- Consulta que usará o índice (idx_nome_cliente) criado no passo 1:
+EXPLAIN SELECT * FROM clientes WHERE nome = 'Carlos';
+/* Explicação 6: A query com WHERE usando uma coluna indexada mostra 'type: ref' no EXPLAIN,
+enquanto ler a tabela toda mostraria 'type: ALL' (Full Table Scan). */
+
+-- 7. Limitação de Registros com LIMIT
+SELECT * FROM clientes ORDER BY nome ASC LIMIT 5;
+/* Explicação 7: O LIMIT obriga o banco de dados a parar de procurar ou processar dados assim que
+encontrar os primeiros 5 resultados. Sem ele, o banco processaria milhares de linhas, mesmo que
+o usuário da aplicação fosse ver apenas uma pequena lista na tela. */
+
+-- 8. Evitar Operações em Colunas
+-- RUIM (Ignora o índice): SELECT * FROM clientes WHERE UPPER(nome) = 'MARIA';
+-- OTIMIZADO (Usa o índice):
+SELECT * FROM clientes WHERE nome = 'Maria'; 
+/* Explicação 8: Aplicar funções (como UPPER, DATE, YEAR) em uma coluna do lado esquerdo do '=' 
+desativa o índice (o banco tem que calcular a função para toda linha antes de comparar). 
+A solução é tratar o dado antes na aplicação ou usar as características case-insensitive do banco. */
+
+-- 9. Criação de Índices Apropriados
+CREATE INDEX idx_categoria_produto ON produtos(categoria);
+CREATE INDEX idx_preco_produto ON produtos(preco);
+/* Explicação 9: O e-commerce usa muito "Filtrar por Categoria" e "Ordenar por Preço".
+O índice em categoria acelera a montagem da vitrine, e o de preço acelera o 
+'ORDER BY preco DESC' ou filtros do tipo 'WHERE preco BETWEEN 100 AND 200'. */
+
+-- 10. Identificação de Gargalos com EXPLAIN
+-- Suponha uma query: EXPLAIN SELECT categoria, AVG(preco) FROM produtos GROUP BY categoria;
+/* Melhoria 10: Se o EXPLAIN mostrar "Using temporary; Using filesort", isso é um gargalo de performance
+gerado pelo agrupamento. A solução seria garantir a existência de um índice na coluna 'categoria'
+(como feito no passo 9) para que o banco consiga agrupar sem precisar jogar os dados num arquivo temporário. */

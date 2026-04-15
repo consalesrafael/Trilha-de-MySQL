@@ -1,0 +1,81 @@
+-- ==============================================================================
+-- 1. Criação de Usuários
+-- ==============================================================================
+-- Usuário com acesso apenas local
+CREATE USER 'usuario_local'@'localhost' IDENTIFIED BY 'senha_temporaria';
+
+-- Usuário com acesso remoto (o caractere '%' significa "qualquer IP")
+CREATE USER 'usuario_remoto'@'%' IDENTIFIED BY 'senha_temporaria';
+
+-- ==============================================================================
+-- 2. Alteração de Usuários
+-- ==============================================================================
+-- Modificando a senha para uma senha forte
+ALTER USER 'usuario_local'@'localhost' IDENTIFIED BY 'S3nh@F0rt3_2026!';
+
+-- ==============================================================================
+-- 3. Exclusão de Usuários
+-- ==============================================================================
+-- Excluindo o usuário remoto
+DROP USER 'usuario_remoto'@'%';
+
+-- ==============================================================================
+-- 4. Concessão de Permissões
+-- ==============================================================================
+-- Leitura na tabela clientes (assumindo que o banco atual já está selecionado)
+GRANT SELECT ON clientes TO 'usuario_local'@'localhost';
+
+-- Criando o admin_user (caso não exista) e concedendo todas as permissões no banco 'loja'
+CREATE USER 'admin_user'@'localhost' IDENTIFIED BY 'Admin_L0j@26';
+GRANT ALL PRIVILEGES ON loja.* TO 'admin_user'@'localhost';
+
+-- ==============================================================================
+-- 5. Revogação de Permissões
+-- ==============================================================================
+-- Retirando a permissão de leitura da tabela clientes
+REVOKE SELECT ON clientes FROM 'usuario_local'@'localhost';
+
+-- ==============================================================================
+-- 6. Configuração de Permissões por Host
+-- ==============================================================================
+-- O IP '127.0.0.1' ou 'localhost' restringe o acesso estritamente ao servidor local
+CREATE USER 'usuario_servidor'@'127.0.0.1' IDENTIFIED BY 'SenhaServid0r!';
+
+-- ==============================================================================
+-- 7. Princípio do Menor Privilégio
+-- ==============================================================================
+-- Criando o usuário e dando apenas SELECT e apenas na tabela 'relatorios'
+CREATE USER 'relatorio_user'@'localhost' IDENTIFIED BY 'SenhaRelatori0!';
+GRANT SELECT ON relatorios TO 'relatorio_user'@'localhost';
+
+-- ==============================================================================
+-- 8. Auditoria de Usuários
+-- ==============================================================================
+-- Lista todos os usuários e de onde eles podem se conectar
+SELECT user, host FROM mysql.user;
+
+-- Mostra as permissões exatas de um usuário específico
+SHOW GRANTS FOR 'usuario_local'@'localhost';
+
+-- ==============================================================================
+-- 9. Políticas de Senhas
+-- ==============================================================================
+-- Instala o componente de validação de senhas (necessário em versões mais recentes do MySQL)
+INSTALL COMPONENT 'file://component_validate_password';
+
+-- Altera a política global de senhas para 'STRONG' (Forte)
+SET GLOBAL validate_password.policy = 'STRONG';
+
+-- Aplica/testa a política no usuário (o banco rejeitará se a senha não for complexa o suficiente)
+ALTER USER 'usuario_local'@'localhost' IDENTIFIED BY 'N0v@S3nh@_Segur@_2026';
+
+-- ==============================================================================
+-- 10. Configuração em Ambientes de Produção
+-- ==============================================================================
+-- Usuário APENAS de leitura em todo o banco 'producao'
+CREATE USER 'prod_leitor'@'%' IDENTIFIED BY 'L3itur@_Pr0d!';
+GRANT SELECT ON producao.* TO 'prod_leitor'@'%';
+
+-- Usuário APENAS para modificação de dados (sem permissão estrutural como DROP TABLE)
+CREATE USER 'prod_escritor'@'%' IDENTIFIED BY 'Escr1t@_Pr0d!';
+GRANT INSERT, UPDATE, DELETE ON producao.* TO 'prod_escritor'@'%';

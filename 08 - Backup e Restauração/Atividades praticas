@@ -1,0 +1,39 @@
+# Comandos de Terminal / Prompt de Comando (Bash/CMD)
+# 1. Backup Completo de um Banco de Dados
+mysqldump -u root -p biblioteca > biblioteca_backup.sql
+
+# 2. Backup de Tabelas Específicas (livros e autores)
+mysqldump -u root -p biblioteca livros autores > backup_tabelas.sql
+
+# 3. Backup de Todos os Bancos de Dados
+mysqldump -u root -p --all-databases > backup_total.sql
+
+# 4. Aplicação de Backup Incremental Usando Logs Binários
+mysqlbinlog mysql-bin.000001 | mysql -u root -p
+
+# 5. Restauração de um Banco de Dados (Crie o banco vazio antes no MySQL)
+mysql -u root -p biblioteca < biblioteca_backup.sql
+
+# 6. Restauração de Todos os Bancos de Dados
+mysql -u root -p < backup_total.sql
+
+# 9. Automatização de Backups (Linha a ser adicionada no Linux via 'crontab -e')
+0 2 * * * mysqldump -u root -p'sua_senha' biblioteca > /backups/biblioteca_$(date +\%F).sql
+
+# 10. Teste de Restauração em Ambiente de Desenvolvimento
+mysql -u root -p biblioteca_teste < biblioteca_backup.sql
+
+# Comandos SQL (Dentro do MySQL)
+ Exportação de Dados para CSV
+SELECT * FROM clientes 
+INTO OUTFILE '/var/lib/mysql-files/clientes.csv'
+FIELDS TERMINATED BY ',' 
+ENCLOSED BY '"' 
+LINES TERMINATED BY '\n';
+
+ Importação de Dados de um Arquivo CSV
+LOAD DATA INFILE '/var/lib/mysql-files/clientes.csv' 
+INTO TABLE clientes 
+FIELDS TERMINATED BY ',' 
+ENCLOSED BY '"' 
+LINES TERMINATED BY '\n';

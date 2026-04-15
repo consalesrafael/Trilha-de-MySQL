@@ -1,0 +1,65 @@
+-- 1. Inserção de Dados
+-- Criando a tabela
+CREATE TABLE funcionarios (
+    id_funcionario INT PRIMARY KEY,
+    nome VARCHAR(100),
+    email VARCHAR(100),
+    cargo VARCHAR(50)
+);
+
+-- Inserindo três registros
+INSERT INTO funcionarios (id_funcionario, nome, email, cargo) 
+VALUES 
+(1, 'Carlos Silva', 'carlos@email.com', 'Desenvolvedor'),
+(2, 'João Souza', 'joao@email.com', 'Analista'),
+(3, 'Mariana Costa', 'mariana@email.com', 'Gerente');
+
+-- 2. Inserção de Múltiplos Registros
+-- Inserindo cinco registros de uma só vez
+INSERT INTO funcionarios (id_funcionario, nome, email, cargo) 
+VALUES 
+(4, 'Ana Paula', 'ana@email.com', 'Analista'),
+(5, 'Pedro Alves', 'pedro@email.com', 'Suporte'),
+(6, 'Lucas Mendes', 'lucas@email.com', 'Desenvolvedor'),
+(7, 'Beatriz Lima', 'beatriz@email.com', 'Designer'),
+(8, 'João Fernandes', 'joaof@email.com', 'Suporte');
+
+-- 3. Uso de Valores Padrão
+-- Adicionando a coluna cidade com valor padrão
+ALTER TABLE funcionarios 
+ADD cidade VARCHAR(100) DEFAULT 'Não Informado';
+
+-- Inserindo um registro omitindo a coluna cidade
+INSERT INTO funcionarios (id_funcionario, nome, email, cargo) 
+VALUES (9, 'Roberto Carlos', 'roberto@email.com', 'Vendedor');
+
+
+-- 4. Consulta com Filtros (WHERE)
+SELECT * FROM funcionarios 
+WHERE cargo = 'Analista';
+
+-- 5. Consulta com Ordenação (ORDER BY)
+SELECT * FROM funcionarios 
+ORDER BY nome ASC; 
+
+-- 6. Limitação de Resultados (LIMIT)
+SELECT * FROM funcionarios 
+LIMIT 3;
+
+-- 7. Uso de DISTINCT
+SELECT DISTINCT cidade 
+FROM funcionarios;
+
+-- 8. Agrupamento de Dados (GROUP BY)
+SELECT cargo, COUNT(*) AS total_funcionarios 
+FROM funcionarios 
+GROUP BY cargo;
+
+-- 9. Atualização de Dados
+UPDATE funcionarios 
+SET cargo = 'Coordenador' 
+WHERE nome LIKE '%João%';
+
+-- 10. Exclusão de Dados
+DELETE FROM funcionarios 
+WHERE cargo = 'Analista';

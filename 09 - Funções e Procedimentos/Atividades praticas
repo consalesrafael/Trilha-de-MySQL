@@ -1,0 +1,101 @@
+-- ============================================================================
+-- 1. Manipulação de Strings (CONCAT)
+-- ============================================================================
+-- Gera um identificador único. Ex: "Cliente: João - ID: 15"
+SELECT CONCAT('Cliente: ', nome, ' - ID: ', id_cliente) AS Identificador
+FROM clientes;
+
+-- ============================================================================
+-- 2. Função SUBSTRING
+-- ============================================================================
+-- Pega o texto a partir do 1º caractere e extrai os 3 seguintes
+SELECT SUBSTRING(nome, 1, 3) AS Prefixo_Produto
+FROM produtos;
+
+-- ============================================================================
+-- 3. Uso de LOWER e UPPER
+-- ============================================================================
+-- Converte os nomes para maiúsculo
+SELECT UPPER(nome) AS Nome_Maiusculo 
+FROM clientes;
+
+-- ============================================================================
+-- 4. Funções de Data e Hora
+-- ============================================================================
+-- Exibe a data/hora exata do sistema formatada no padrão brasileiro
+SELECT DATE_FORMAT(NOW(), '%d/%m/%Y %H:%i:%s') AS DataHora_Atual;
+
+-- ============================================================================
+-- 5. Diferença de Datas (DATEDIFF)
+-- ============================================================================
+-- Conta quantos dias se passaram desde o dia que o pedido foi feito até hoje
+SELECT id_pedido, data_pedido, DATEDIFF(CURDATE(), data_pedido) AS Dias_Passados
+FROM pedidos;
+
+-- ============================================================================
+-- 6. Arredondamento (ROUND)
+-- ============================================================================
+-- Arredonda para 2 casas decimais. (Ex: 15.678 vira 15.68)
+SELECT preco, ROUND(preco, 2) AS Preco_Arredondado
+FROM produtos;
+
+-- ============================================================================
+-- 7. Arredondar para Cima (CEIL) / Para Baixo (FLOOR)
+-- ============================================================================
+-- Se o total for 150.80 -> FLOOR vira 150. CEIL vira 151.
+SELECT id_pedido, total_vendas,
+       FLOOR(total_vendas) AS Arredondado_Abaixo,
+       CEIL(total_vendas) AS Arredondado_Acima
+FROM pedidos;
+
+-- ============================================================================
+-- 8. Criação de Procedimentos Armazenados (Stored Procedures)
+-- ============================================================================
+-- MUDE o delimitador para que o MySQL não corte o código no meio do Ponto e Vírgula
+DELIMITER //
+
+CREATE PROCEDURE sp_InserirPedido (
+    IN p_id_cliente INT,
+    IN p_data_pedido DATE
+)
+BEGIN
+    -- Insere o novo registro usando os parâmetros de entrada
+    INSERT INTO pedidos (id_cliente, data_pedido) 
+    VALUES (p_id_cliente, p_data_pedido);
+END //
+
+-- Retorne o delimitador ao padrão
+DELIMITER ;
+
+-- ============================================================================
+-- 9. Execução de Procedimentos Armazenados
+-- ============================================================================
+-- Adiciona um pedido para o cliente 5 na data de hoje
+CALL sp_InserirPedido(5, CURDATE());
+
+-- ============================================================================
+-- 10. Criação de Funções Definidas pelo Usuário (UDFs)
+-- ============================================================================
+DELIMITER //
+
+CREATE FUNCTION fn_CalcularDesconto (
+    v_valor DECIMAL(10,2), 
+    v_desconto_percentual DECIMAL(5,2)
+)
+RETURNS DECIMAL(10,2) -- A função obrigatoriamente retorna um valor
+DETERMINISTIC
+BEGIN
+    DECLARE v_resultado DECIMAL(10,2);
+    -- Calcula o novo valor (Ex: 100 - (100 * (10 / 100)) = 90)
+    SET v_resultado = v_valor - (v_valor * (v_desconto_percentual / 100));
+    RETURN v_resultado;
+END //
+
+DELIMITER ;
+
+-- ============================================================================
+-- Usando a UDF criada em uma consulta normal:
+-- ============================================================================
+-- Aplica 15% de desconto no preço de todos os produtos
+SELECT nome, preco, fn_CalcularDesconto(preco, 15) AS Preco_Com_Desconto
+FROM produtos;
